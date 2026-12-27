@@ -386,19 +386,21 @@ def test_where_the_button_goes():
     with tempfile.TemporaryDirectory() as copies:
         for folder, expected, case in (
                 (support.ADDIN_DIR, 'SolidCreatePanel', 'as shipped'),
-                (addin_with_config(os.path.join(copies, 'own'), own_panel_config), own_panel,
-                 'with use_custom_panel on'),
                 (addin_with_config(os.path.join(copies, 'broken'), own_panel_config[:-1]), 'SolidCreatePanel',
-                 'with a mistake in config.json')):
+                 'with a mistake in config.json'),
+                (addin_with_config(os.path.join(copies, 'own'), own_panel_config), own_panel,
+                 'with use_custom_panel on')):
             support.load_addin_package(folder)
             addin = support.addin_module('SolidInserts')
             addin.command.CMD_ID = button_id
             before = controls_on_solid_tab()
             addin.run({})
-            pinned = support.panels_pinning(button_id)
+            pinned, remembered = support.panels_pinning(button_id), support.panels_remembering_pin(button_id)
             addin.stop({})
             support.check(pinned == [expected], '{}, the button is pinned on the Solid tab in {} (expected {})'.format(
                 case, pinned, expected))
+            support.check(remembered == [expected], '{}, Fusion remembers the pin in {} (expected {})'.format(
+                case, remembered, expected))
             support.check(controls_on_solid_tab() == before,
                           '{}, stopping the add-in leaves the Solid tab as it was'.format(case))
 

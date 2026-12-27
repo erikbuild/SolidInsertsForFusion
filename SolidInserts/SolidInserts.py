@@ -43,6 +43,16 @@ def get_or_create_custom_panel(panel_id, panel_name):
     return tab.toolbarPanels.itemById(panel_id) or tab.toolbarPanels.add(panel_id, panel_name)
 
 
+def remove_leftover_pin(panel_id, definition):
+    """Unpins the command in a panel that doesn't hold its button. Fusion remembers the pins of each panel, and would
+    show the button there as well."""
+    panel = design_panel(panel_id)
+    if panel:
+        control = panel.controls.itemById(definition.id) or panel.controls.addCommand(definition)
+        control.isPromoted = False
+        control.deleteMe()
+
+
 def run(context):
     global _ui, _active_panel_id, _custom_panel_id
     try:
@@ -65,6 +75,8 @@ def run(context):
                 control = panel.controls.addCommand(definition)
                 control.isPromotedByDefault = True
                 control.isPromoted = True
+            if panel.id != PANEL_ID:
+                remove_leftover_pin(PANEL_ID, definition)
     except Exception:
         if _ui:
             _ui.messageBox(message('unexpected_error', details=traceback.format_exc()))

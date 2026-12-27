@@ -5,7 +5,10 @@ import importlib.machinery
 import importlib.util
 import os
 import sys
+import time
+from xml.etree import ElementTree
 
+import adsk
 import adsk.core
 import adsk.fusion
 
@@ -307,6 +310,19 @@ def solid_tab_panels():
 def panels_pinning(cmd_id):
     """The ids of the panels on the Solid tab where this command's button is pinned."""
     return [panel.id for panel in solid_tab_panels() if panel.promotedControls.itemById(cmd_id)]
+
+
+def panels_remembering_pin(cmd_id):
+    """The ids of the panels on the Solid tab in which Fusion remembers this command as pinned. It shows the button in
+    all of them from its next start on, also where panels_pinning finds no button."""
+    end = time.monotonic() + 1  # Fusion takes note of a pin within a fifth of a second of processing events.
+    while time.monotonic() < end:
+        adsk.doEvents()
+    text = adsk.core.Application.get().executeTextCommand('Options.Get ToolbarCustomizationXMLString')
+    toolbars = ElementTree.fromstring(text[text.index('<ToolbarCustomization>'):])
+    pins = {panel.get('Id'): panel.get('Value').split(';')
+            for panel in toolbars.iterfind('Toolbar[@Id="FusionAssetType"]/Panel')}
+    return [panel.id for panel in solid_tab_panels() if cmd_id in pins.get(panel.id, [])]
 
 
 def load_addin_package(folder=ADDIN_DIR, name='solidinserts_under_test'):

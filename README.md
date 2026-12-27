@@ -15,17 +15,23 @@ SolidInserts for Fusion is a port of [SolidInserts](https://github.com/NoOneExce
 
 ## Install
 
-1. Download or clone this repository.
-2. Copy the `SolidInserts` folder into the Fusion add-ins folder for your system, or link it from **Utilities › Add-Ins › Scripts and Add-Ins** with the **+** button. Keep `SolidInserts.py` and `SolidInserts.manifest` together in that folder.
+1. [Download SolidInserts-1.0.0.zip](https://github.com/erikbuild/SolidInsertsForFusion/releases/download/v1.0.0/SolidInserts-1.0.0.zip) and unzip it.
+2. Copy the `SolidInserts` folder from it into Fusion's add-ins folder. Copy the folder itself, not just the files in it.
 
    | OS | Add-ins folder |
    | --- | --- |
    | macOS | `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/` |
    | Windows | `%AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\` |
 
-3. In **Utilities › Add-Ins**, select **SolidInserts** and click **Run**. The add-in starts with Fusion from then on. **Insert Seats** appears in **Solid › Create**.
+   The add-in should work on Windows, but this version has only been tested on macOS.
 
-To put the button in its own toolbar panel, set `use_custom_panel` to `true` in `SolidInserts/config.json` and restart the add-in.
+3. In Fusion, open **Utilities › Add-Ins** or press **Shift+S**. Find **SolidInserts** in the list and turn on its **Run** switch. **Run on Startup** is already ticked, so the add-in starts with Fusion from then on.
+
+**Insert Seats** is now in **Solid › Create**.
+
+To put the button in its own toolbar panel instead, **ERIKBUILD** on the **Solid** tab, set `use_custom_panel` to `true` in `SolidInserts/config.json` and restart the add-in. An update replaces that file, so set it again afterwards.
+
+To run the add-in from a clone of this repository, link the clone's `SolidInserts` folder with the **+** button in **Utilities › Add-Ins** instead of copying it.
 
 ## Use
 
@@ -72,7 +78,7 @@ python3 -m unittest discover -s tests/unit -v
 
 The Fusion tests run inside Fusion. Link each folder in **Utilities › Add-Ins › Scripts and Add-Ins** with **+**, run it and read the PASS/FAIL lines in the Text Commands palette:
 
-- `tests/fusion/SolidInsertsIntegrationTest` builds fixture geometry, then reads hole openings and cuts seats with the add-in code.
+- `tests/fusion/SolidInsertsIntegrationTest` builds fixture geometry, reads hole openings and cuts seats with the add-in code, and checks where the button goes.
 - `tests/fusion/SolidInsertsCommandTest` drives the running add-in's **Insert Seats** command end to end.
 
 ## License and credits

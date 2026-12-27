@@ -1,0 +1,42 @@
+SolidInserts for Autodesk Fusion
+================================
+
+This add-in cuts seats for heat-set threaded inserts. Pick the rims of the
+holes and an insert, and every hole gets a seat of the right size.
+
+
+To install it
+-------------
+
+1. Copy the SolidInserts folder from this download into Fusion's add-ins
+   folder. Copy the folder itself, not just the files in it.
+
+   macOS:    ~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/AddIns/
+             In the Finder, choose Go > Go to Folder and paste that path.
+
+   Windows:  %AppData%\Autodesk\Autodesk Fusion 360\API\AddIns\
+             Paste that path into the address bar of File Explorer.
+             The add-in should work on Windows, but this version has only been
+             tested on macOS.
+
+2. In Fusion, press Shift+S, or click Add-Ins on the Utilities tab. The Scripts
+   and Add-Ins window opens.
+
+3. Find SolidInserts in the list and turn on its Run switch. Run on Startup is
+   already ticked, so the add-in starts with Fusion from then on.
+
+Insert Seats is now in the Create panel on the Solid tab.
+
+
+To remove it
+------------
+
+Turn off its Run switch and delete the SolidInserts folder from the add-ins
+folder.
+
+
+How to use it, and what it checks:
+https://github.com/erikbuild/SolidInsertsForFusion
+
+Copyright (c) 2026 SolidInserts contributors. Licensed under the MIT License.
+See the LICENSE file, and NOTICE.md for the credits.

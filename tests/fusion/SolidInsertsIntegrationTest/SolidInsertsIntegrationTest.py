@@ -1,9 +1,12 @@
 # ABOUTME: In-Fusion integration test for SolidInserts: builds real fixture geometry, reads hole
-# ABOUTME: openings, previews and cuts seats with the add-in code, and logs PASS/FAIL lines.
+# ABOUTME: openings, previews and cuts seats with the add-in code, checks its button, and logs PASS/FAIL lines.
 import dataclasses
 import importlib
+import json
 import os
+import shutil
 import sys
+import tempfile
 import time
 import traceback
 
@@ -364,6 +367,42 @@ def test_cuts(app):
             support.check(False, '{} raised:\n{}'.format(case.__name__, traceback.format_exc()))
 
 
+def addin_with_config(folder, text):
+    """A copy of the add-in in folder, with text as its config.json."""
+    shutil.copytree(support.ADDIN_DIR, folder, ignore=shutil.ignore_patterns('__pycache__'))
+    with open(os.path.join(folder, 'config.json'), 'w') as file:
+        file.write(text)
+    return folder
+
+
+def controls_on_solid_tab():
+    return {panel.id: [control.id for control in panel.controls] for panel in support.solid_tab_panels()}
+
+
+def test_where_the_button_goes():
+    """Starts and stops the add-in itself, under another command id, so that a running copy keeps its button."""
+    button_id, own_panel = TAG + '_button', TAG + '_panel'
+    own_panel_config = json.dumps({'use_custom_panel': True, 'panel_id': own_panel, 'panel_name': 'TEST'})
+    with tempfile.TemporaryDirectory() as copies:
+        for folder, expected, case in (
+                (support.ADDIN_DIR, 'SolidCreatePanel', 'as shipped'),
+                (addin_with_config(os.path.join(copies, 'own'), own_panel_config), own_panel,
+                 'with use_custom_panel on'),
+                (addin_with_config(os.path.join(copies, 'broken'), own_panel_config[:-1]), 'SolidCreatePanel',
+                 'with a mistake in config.json')):
+            support.load_addin_package(folder)
+            addin = support.addin_module('SolidInserts')
+            addin.command.CMD_ID = button_id
+            before = controls_on_solid_tab()
+            addin.run({})
+            pinned = support.panels_pinning(button_id)
+            addin.stop({})
+            support.check(pinned == [expected], '{}, the button is pinned on the Solid tab in {} (expected {})'.format(
+                case, pinned, expected))
+            support.check(controls_on_solid_tab() == before,
+                          '{}, stopping the add-in leaves the Solid tab as it was'.format(case))
+
+
 def run(context):
     app = adsk.core.Application.get()
     try:
@@ -376,6 +415,7 @@ def run(context):
         test_openings(design, fixture, openings, seats)
         test_direct_design(app, openings)
         test_cuts(app)
+        test_where_the_button_goes()
     except Exception:
         support.check(False, 'test run raised:\n{}'.format(traceback.format_exc()))
     support.report(app, TAG)

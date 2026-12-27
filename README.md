@@ -15,7 +15,7 @@ SolidInserts for Fusion is a port of [SolidInserts](https://github.com/NoOneExce
 
 ## Install
 
-1. [Download SolidInserts-1.0.0.zip](https://github.com/erikbuild/SolidInsertsForFusion/releases/download/v1.0.0/SolidInserts-1.0.0.zip) and unzip it.
+1. [Download SolidInserts-1.0.1.zip](https://github.com/erikbuild/SolidInsertsForFusion/releases/download/v1.0.1/SolidInserts-1.0.1.zip) and unzip it.
 2. Copy the `SolidInserts` folder from it into Fusion's add-ins folder. Copy the folder itself, not just the files in it.
 
    | OS | Add-ins folder |

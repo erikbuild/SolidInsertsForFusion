@@ -6,7 +6,7 @@
     "description": {
         "": "Cut seats for heat-set threaded inserts at the rims of existing holes."
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "runOnStartup": true,
     "supportedOS": "windows|mac"
 }

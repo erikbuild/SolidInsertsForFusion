@@ -302,9 +302,11 @@ def cut_circle_seat(rim_edge, diameter_mm, depth_mm, name):
 
 
 def solid_tab_panels():
-    """The panels on the design workspace's Solid tab."""
+    """The panels on the design workspace's Solid tab. The tab's own list can't be walked: it can keep an invalid slot
+    after a panel was removed."""
     workspace = adsk.core.Application.get().userInterface.workspaces.itemById('FusionSolidEnvironment')
-    return workspace.toolbarTabs.itemById('SolidTab').toolbarPanels
+    on_tab = workspace.toolbarTabs.itemById('SolidTab').toolbarPanels
+    return [panel for panel in workspace.toolbarPanels if on_tab.itemById(panel.id)]
 
 
 def panels_pinning(cmd_id):
@@ -312,12 +314,17 @@ def panels_pinning(cmd_id):
     return [panel.id for panel in solid_tab_panels() if panel.promotedControls.itemById(cmd_id)]
 
 
+def let_fusion_take_note():
+    """Processes events for a second. Fusion takes note of a changed pin within a fifth of a second."""
+    end = time.monotonic() + 1
+    while time.monotonic() < end:
+        adsk.doEvents()
+
+
 def panels_remembering_pin(cmd_id):
     """The ids of the panels on the Solid tab in which Fusion remembers this command as pinned. It shows the button in
     all of them from its next start on, also where panels_pinning finds no button."""
-    end = time.monotonic() + 1  # Fusion takes note of a pin within a fifth of a second of processing events.
-    while time.monotonic() < end:
-        adsk.doEvents()
+    let_fusion_take_note()
     text = adsk.core.Application.get().executeTextCommand('Options.Get ToolbarCustomizationXMLString')
     toolbars = ElementTree.fromstring(text[text.index('<ToolbarCustomization>'):])
     pins = {panel.get('Id'): panel.get('Value').split(';')
